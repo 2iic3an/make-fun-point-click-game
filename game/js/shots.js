@@ -39,6 +39,10 @@ export function applyShot(name, G) {
     return true;
   }
   if (name === 'end') {
+    // Stage the ending as a finished night: a realistic run's time and moves,
+    // so the ending panel reads as a real playthrough, not a fresh load.
+    state.startedAt = Date.now() - (7 * 60 + 12) * 1000;
+    state.moves = 23;
     setFlag('metBram');
     setFlag('doorUnlocked');
     setFlag('lensClean');
