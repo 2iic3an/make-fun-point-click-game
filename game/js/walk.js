@@ -27,26 +27,40 @@ export function walkTo(x, y) {
     placeActor(x, y);
     return Promise.resolve();
   }
-  el.classList.add('walking');
-  el.classList.toggle('flip', dx < 0);
-  const duration = Math.min(2200, dist / SPEED_PX_PER_MS);
-  const start = performance.now();
   return new Promise((resolve) => {
-    function step(now) {
-      const t = Math.min(1, (now - start) / duration);
-      // Ease out slightly at the end so the stop feels planted.
-      const eased = 1 - (1 - t) * (1 - t);
-      const nx = fromX + dx * eased;
-      el.style.left = `${nx - 46}px`;
-      el.style.top = `${y - 150}px`;
-      if (t < 1) requestAnimationFrame(step);
-      else {
-        el.classList.remove('walking');
-        state.actorX = x;
-        state.actorY = y;
-        resolve();
-      }
+    el.classList.add('walking');
+    el.classList.toggle('flip', dx < 0);
+    const duration = Math.min(2200, dist / SPEED_PX_PER_MS);
+    const start = performance.now();
+    let finished = false;
+    const finish = () => {
+    if (finished) return;
+    finished = true;
+    el.classList.remove('walking');
+    state.actorX = x;
+    state.actorY = y;
+    el.style.left = `${x - 46}px`;
+    el.style.top = `${y - 150}px`;
+    resolve();
+  };
+  // requestAnimationFrame can stall (headless browsers, hidden tabs), so a
+  // timer guarantees the walk always lands. Whichever fires first wins.
+  const fallback = setTimeout(finish, duration + 120);
+  const step = (now) => {
+    if (finished) return;
+    const t = Math.min(1, (now - start) / duration);
+    // Ease out slightly at the end so the stop feels planted.
+    const eased = 1 - (1 - t) * (1 - t);
+    const nx = fromX + dx * eased;
+    el.style.left = `${nx - 46}px`;
+    el.style.top = `${y - 150}px`;
+    if (t < 1) requestAnimationFrame(step);
+    else {
+      clearTimeout(fallback);
+      finish();
     }
+  };
     requestAnimationFrame(step);
+    // If rAF never fires at all, the fallback above still resolves the walk.
   });
 }
