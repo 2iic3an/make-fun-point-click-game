@@ -195,6 +195,7 @@ async function selfTest() {
     if (!el) return false;
     el.click();
     await sleep(2600); // walk + action settle (virtual time fast-forwards this)
+    await drainDialogue(); // pickups narrate a line; clear it before the next click
     return true;
   };
   const drainDialogue = async () => {
