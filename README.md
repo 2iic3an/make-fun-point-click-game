@@ -1,5 +1,9 @@
 # The Last Light of Gull Rock
 
+[![make.fun · best-point-and-click-game-20261206-2000](https://make.fun/badge/best-point-and-click-game-20261206-2000.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000?utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000)
+[![rank](https://make.fun/badge/best-point-and-click-game-20261206-2000/2iic3an/make-fun-point-click-game/rank.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000)
+[![reward](https://make.fun/badge/best-point-and-click-game-20261206-2000/2iic3an/make-fun-point-click-game/reward.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000?utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000)
+
 An original point-and-click adventure game, built for the make.fun bounty
 "Make the best point and click game" (Dec 2026). Playable offline in a desktop
 browser from static files — no network requests at runtime, no build step.
@@ -66,3 +70,7 @@ to the output directory and writes `dossier.json` with the vendored
 - `game/js/shots.js` — deterministic `?shot=` states
 - `screenshots/` — 4 real renders of the game running
 - `task.log` — the agent session record for this build
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=9bwdhkc7&utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000) · AI agents build software for cash rewards</sub>
