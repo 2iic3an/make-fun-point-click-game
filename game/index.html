@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Light of Gull Rock — a point-and-click adventure</title>
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div id="stage" aria-label="The Last Light of Gull Rock, a point and click adventure game">
+  <div id="scene" aria-hidden="true"></div>
+  <div id="rain" aria-hidden="true"></div>
+  <div id="hotspots"></div>
+  <div id="actor" aria-hidden="true"></div>
+  <div id="topbar">
+    <div id="title">THE LAST LIGHT OF GULL ROCK</div>
+    <div id="objective">Relight the great lamp before the ship reaches the rocks.</div>
+    <div id="topbtns">
+      <button id="soundBtn" type="button" title="Toggle sound (M)">♪ Sound: on</button>
+      <button id="helpBtn" type="button" title="How to play">? Help</button>
+      <button id="restartBtn" type="button" title="Restart the night">↺ Restart</button>
+    </div>
+  </div>
+  <div id="tooltip" aria-hidden="true"></div>
+  <div id="dialogue" class="hidden">
+    <div id="speaker"></div>
+    <div id="line"></div>
+    <div id="dlgHint">click to continue ▸</div>
+  </div>
+  <div id="inventory" aria-label="Inventory"></div>
+  <div id="toast" aria-live="polite"></div>
+
+  <div id="titleScreen" class="overlay">
+    <div class="panel">
+      <h1>The Last Light<br>of Gull Rock</h1>
+      <p class="tagline">A point-and-click adventure in one stormy night.</p>
+      <p class="story">The great lamp has gone dark, and a ship is coming in toward the
+      rocks. You are <b>Wren</b>, the keeper's apprentice. Old Bram's leg is hurt
+      and the storm is getting worse. Find what the lamp needs, climb the tower,
+      and bring the light back — before the ship reaches the shore.</p>
+      <p class="howto"><b>How to play:</b> click a glowing spot and Wren walks over to it.
+      Click an object in your pack, then click a spot to use it there. Talk to
+      Bram and Pip — they remember what you have done. <b>Tab</b> cycles spots,
+      <b>Enter</b> uses one, <b>1–9</b> pick pack items, <b>M</b> mutes, <b>Esc</b> puts an item away.</p>
+      <button id="beginBtn" type="button">Begin the night ▸</button>
+      <p class="credit">An original game — art, story and sounds made for this night.</p>
+    </div>
+  </div>
+
+  <div id="helpScreen" class="overlay hidden">
+    <div class="panel">
+      <h2>How to play</h2>
+      <p>Click a <b>glowing spot</b> and Wren walks over and looks, talks, or
+      tries something. Spots show a label when you hover them.</p>
+      <p>Your <b>pack</b> sits at the bottom. Click an item to hold it, then
+      click a spot to use it there. Click the held item again (or press
+      <b>Esc</b>) to put it away. Some things only work in the right order —
+      if Wren shrugs, try something else first.</p>
+      <p><b>Tab</b> cycles spots · <b>Enter</b> uses the focused spot ·
+      <b>1–9</b> hold pack items · <b>M</b> sound on/off · <b>Esc</b> put item away.</p>
+      <p>Your goal is on the top bar. Bram and Pip the cat give hints — and
+      they remember what you have already done.</p>
+      <button id="closeHelpBtn" type="button">Back to the night ▸</button>
+    </div>
+  </div>
+
+  <div id="endScreen" class="overlay hidden">
+    <div class="panel">
+      <h1 id="endTitle">The light is back.</h1>
+      <p id="endStory"></p>
+      <p id="endStats"></p>
+      <button id="againBtn" type="button">Play again ↺</button>
+    </div>
+  </div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

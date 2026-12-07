@@ -1,0 +1,177 @@
+/* The Last Light of Gull Rock — presentation. Painted, warm-lamp palette. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; background: #0b0e1a; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #f3e6c8;
+  overflow: hidden;
+  -webkit-user-select: none; user-select: none;
+}
+button { font-family: inherit; cursor: pointer; }
+
+/* Stage: fixed 1280x800 playfield, scaled to fit the window. */
+#stage {
+  position: relative;
+  width: 1280px; height: 800px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #10142a;
+  transform-origin: top center;
+}
+#scene { position: absolute; left: 0; top: 0; width: 1280px; height: 640px; }
+#scene svg { display: block; width: 1280px; height: 640px; }
+
+/* Rain: two drifting streak layers, CSS only. */
+#rain {
+  position: absolute; left: 0; top: 0; width: 1280px; height: 640px;
+  pointer-events: none; z-index: 3; opacity: .5;
+  background-image:
+    repeating-linear-gradient(105deg, transparent 0 46px, rgba(174, 194, 224, .28) 46px 47px, transparent 47px 96px),
+    repeating-linear-gradient(100deg, transparent 0 70px, rgba(174, 194, 224, .16) 70px 71px, transparent 71px 130px);
+  background-size: 200px 640px, 260px 640px;
+  animation: rainfall 0.9s linear infinite;
+}
+@keyframes rainfall { from { background-position: 0 -640px, 0 -640px; } to { background-position: -60px 0, -40px 0; } }
+#stage.no-rain #rain { display: none; }
+
+/* Top bar */
+#topbar {
+  position: absolute; left: 0; top: 0; width: 1280px; height: 46px; z-index: 6;
+  display: flex; align-items: center; gap: 18px; padding: 0 16px;
+  background: linear-gradient(to bottom, rgba(6, 8, 20, .88), rgba(6, 8, 20, 0));
+  pointer-events: none;
+}
+#title { font-size: 17px; letter-spacing: 3px; font-weight: bold; color: #ffd98a; text-shadow: 0 2px 6px #000; white-space: nowrap; }
+#objective { font-size: 14px; font-style: italic; color: #d8c9a3; text-shadow: 0 1px 4px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+#topbtns { display: flex; gap: 8px; pointer-events: auto; }
+#topbtns button {
+  background: rgba(20, 26, 52, .85); color: #e8d9ae; border: 1px solid #6b5a2e;
+  border-radius: 6px; padding: 5px 10px; font-size: 13px;
+}
+#topbtns button:hover { background: #2a3358; color: #ffe9ad; }
+
+/* Hotspots: glowing rings with labels. */
+#hotspots { position: absolute; left: 0; top: 0; width: 1280px; height: 640px; z-index: 4; }
+.hotspot {
+  position: absolute; cursor: pointer; border-radius: 50%;
+  border: 2px solid rgba(255, 214, 130, 0);
+  background: radial-gradient(circle, rgba(255, 214, 130, .28) 0%, rgba(255, 214, 130, .10) 45%, rgba(255, 214, 130, 0) 70%);
+  transition: border-color .18s ease;
+  outline: none;
+}
+.hotspot::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
+  margin: -7px 0 0 -7px; border-radius: 50%;
+  border: 2px solid rgba(255, 224, 150, .95);
+  box-shadow: 0 0 10px 2px rgba(255, 200, 90, .75), inset 0 0 6px rgba(255, 200, 90, .8);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: .95; } 50% { transform: scale(1.45); opacity: .55; } }
+.hotspot:hover, .hotspot:focus-visible { border-color: rgba(255, 214, 130, .85); }
+.hotspot:hover::after, .hotspot:focus-visible::after { animation: none; transform: scale(1.25); }
+.hotspot.kb-focus { border-color: #ffe9ad; box-shadow: 0 0 0 2px rgba(255, 233, 173, .6); }
+
+#tooltip {
+  position: absolute; z-index: 8; pointer-events: none;
+  background: rgba(12, 14, 30, .92); color: #ffe9ad;
+  border: 1px solid #8a713a; border-radius: 6px; padding: 4px 10px;
+  font-size: 14px; font-style: italic; white-space: nowrap;
+  transform: translate(-50%, -130%); display: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .6);
+}
+
+/* Wren, the walking character. */
+#actor {
+  position: absolute; z-index: 5; width: 92px; height: 150px;
+  left: 300px; top: 470px; pointer-events: none;
+  transition: left 0s linear;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .55));
+}
+#actor svg { display: block; width: 92px; height: 150px; }
+#actor.walking svg { animation: bob .34s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+#actor.flip svg { transform: scaleX(-1); }
+#actor.flip.walking svg { animation: bobFlip .34s ease-in-out infinite alternate; }
+@keyframes bobFlip { from { transform: scaleX(-1) translateY(0); } to { transform: scaleX(-1) translateY(-5px); } }
+
+/* Dialogue bar */
+#dialogue {
+  position: absolute; left: 40px; right: 40px; bottom: 128px; z-index: 7;
+  min-height: 92px; padding: 14px 20px 12px;
+  background: linear-gradient(to bottom, rgba(16, 18, 38, .94), rgba(10, 12, 28, .96));
+  border: 1px solid #8a713a; border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .65);
+  cursor: pointer;
+}
+#dialogue.hidden { display: none; }
+#speaker { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #ffd98a; margin-bottom: 5px; }
+#line { font-size: 19px; line-height: 1.45; color: #f7ecd0; min-height: 54px; }
+#dlgHint { text-align: right; font-size: 12px; color: #b39d68; font-style: italic; }
+
+/* Inventory strip */
+#inventory {
+  position: absolute; left: 0; bottom: 0; width: 1280px; height: 112px; z-index: 6;
+  display: flex; align-items: center; gap: 12px; padding: 10px 20px;
+  background: linear-gradient(to top, rgba(8, 10, 24, .97) 55%, rgba(8, 10, 24, 0));
+}
+#inventory .inv-label {
+  font-size: 12px; letter-spacing: 2px; color: #b39d68; text-transform: uppercase;
+  writing-mode: vertical-rl; transform: rotate(180deg); margin-right: 2px;
+}
+.inv-slot {
+  width: 84px; height: 84px; border-radius: 10px; flex: none;
+  background: rgba(38, 44, 78, .55); border: 1px solid #4a3d22;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  cursor: pointer; padding: 4px;
+}
+.inv-slot.empty { opacity: .45; cursor: default; border-style: dashed; }
+.inv-slot .inv-icon { font-size: 34px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.inv-slot .inv-name { font-size: 11.5px; color: #e8d9ae; text-align: center; line-height: 1.15; }
+.inv-slot:hover:not(.empty) { border-color: #ffd98a; background: rgba(64, 74, 120, .7); }
+.inv-slot.selected { border-color: #ffd98a; background: rgba(96, 78, 28, .75); box-shadow: 0 0 0 2px rgba(255, 217, 138, .55), 0 0 18px rgba(255, 200, 90, .45); }
+.inv-slot .inv-key { font-size: 10px; color: #8d7c52; }
+
+/* Toast (short feedback line above the inventory). */
+#toast {
+  position: absolute; left: 50%; bottom: 118px; transform: translateX(-50%); z-index: 9;
+  background: rgba(12, 14, 30, .92); color: #ffe9ad; border: 1px solid #8a713a;
+  border-radius: 8px; padding: 7px 16px; font-size: 15px; font-style: italic;
+  opacity: 0; transition: opacity .25s ease; pointer-events: none; white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .6);
+}
+#toast.show { opacity: 1; }
+
+/* Overlays: title, help, ending. */
+.overlay {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(10, 14, 34, .55) 0%, rgba(4, 6, 18, .88) 100%);
+}
+.overlay.hidden { display: none; }
+.panel {
+  width: 640px; max-height: 740px; overflow: auto; text-align: center;
+  background: linear-gradient(to bottom, rgba(22, 26, 54, .97), rgba(12, 14, 32, .97));
+  border: 1px solid #8a713a; border-radius: 14px; padding: 30px 40px 26px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .8);
+}
+.panel h1 { font-size: 44px; line-height: 1.12; margin: 0 0 10px; color: #ffd98a; text-shadow: 0 0 26px rgba(255, 190, 80, .45); }
+.panel h2 { font-size: 28px; margin: 0 0 12px; color: #ffd98a; }
+.panel p { font-size: 17px; line-height: 1.55; color: #efe3c2; text-align: left; }
+.panel p.tagline { text-align: center; font-style: italic; color: #cbb887; margin-top: 0; }
+.panel p.credit { text-align: center; font-size: 13px; color: #8d7c52; font-style: italic; }
+.panel p.howto { font-size: 15px; background: rgba(255, 217, 138, .07); border: 1px solid rgba(138, 113, 58, .5); border-radius: 8px; padding: 10px 14px; }
+.panel button {
+  margin-top: 8px; font-size: 20px; padding: 12px 34px; border-radius: 10px;
+  background: linear-gradient(to bottom, #e8b64c, #b98a26); color: #241a05;
+  border: 1px solid #ffd98a; font-weight: bold; letter-spacing: 1px;
+  box-shadow: 0 6px 22px rgba(232, 182, 76, .35);
+}
+.panel button:hover { background: linear-gradient(to bottom, #ffd98a, #d19a2e); }
+#endStats { text-align: center; font-style: italic; color: #cbb887; }
+
+/* Fire and lamplight flicker (SVG groups). */
+.flicker { animation: flick 0.9s ease-in-out infinite alternate; transform-origin: center bottom; transform-box: fill-box; }
+@keyframes flick { from { opacity: .72; transform: scaleY(.94); } to { opacity: 1; transform: scaleY(1.05); } }
+
+/* Screen-reader status line, never shown. */
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
